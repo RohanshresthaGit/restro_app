@@ -2,8 +2,9 @@ import 'package:restro_app/core/di/injection.dart';
 import 'package:restro_app/core/navigation/app_router.dart';
 import 'package:flutter/material.dart';
 
-void main() {
-  setupDependencies();
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await setupDependencies();
   runApp(const MyApp());
 }
 

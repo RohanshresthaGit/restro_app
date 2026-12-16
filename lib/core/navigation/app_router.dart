@@ -5,10 +5,10 @@ import 'package:restro_app/core/navigation/routes/auth_router.dart';
 // import 'package:restro_app/core/navigation/widgets/app_navigation_shell.dart';
 // import 'package:restro_app/features/dummy/chats_page.dart';
 import 'package:restro_app/features/error/presentation/pages/not_found_page.dart';
-import 'package:restro_app/features/splash/splash_screen.dart';
 import 'package:restro_app/core/navigation/route_transitions.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restro_app/features/splash/presentation/pages/splash_screen.dart';
 
 class AppRouter {
   AppRouter._();

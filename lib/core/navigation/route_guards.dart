@@ -21,6 +21,7 @@ abstract final class RouteGuards {
   static final Set<String> _publicRoutes = {
     RouteNames.splash.path,
     RouteNames.auth.login.path,
+    RouteNames.auth.onBoarding.path,
   };
 
   static String? redirect(String location) {

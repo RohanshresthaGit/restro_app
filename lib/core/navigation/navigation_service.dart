@@ -16,7 +16,43 @@ class NavigationService {
     return _router.push<T>(location, extra: extra);
   }
 
-  void goNamed(String name, {
+  Future<T?> pushNamed<T extends Object?>(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    Object? extra,
+  }) {
+    return _router.pushNamed<T>(
+      name,
+      pathParameters: pathParameters,
+      queryParameters: queryParameters,
+      extra: extra,
+    );
+  }
+
+  Future<T?> pushReplacement<T extends Object?>(
+    String location, {
+    Object? extra,
+  }) {
+    return _router.pushReplacement<T>(location, extra: extra);
+  }
+
+  void pushReplacementNamed<T extends Object?>(
+    String name, {
+    Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
+    Object? extra,
+  }) {
+    _router.pushReplacementNamed(
+      name,
+      pathParameters: pathParameters,
+      queryParameters: queryParameters,
+      extra: extra,
+    );
+  }
+
+  void goNamed(
+    String name, {
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
     Object? extra,
@@ -30,7 +66,7 @@ class NavigationService {
   }
 
   void pop<T extends Object?>([T? result]) {
-    if(_router.canPop()) {
+    if (_router.canPop()) {
       _router.pop<T>(result);
     }
   }
