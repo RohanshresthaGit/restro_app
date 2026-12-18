@@ -1,7 +1,6 @@
-import 'package:restro_app/core/network/errors/either.dart';
 
-abstract class SplashRepository {
-  Future<Either<bool, bool>> isOnBoardingCompleted();
-  Future<Either<bool, bool>> isTokenAvailable();
-  Future<Either<bool, bool>> checkServerStatus();
+abstract interface class SplashRepository {
+  Future<bool> isOnBoardingCompleted();
+  Future<bool> isTokenAvailable();
+  Future<bool> checkServerStatus();
 }

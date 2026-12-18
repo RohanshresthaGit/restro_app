@@ -1,38 +1,23 @@
-
 import 'package:dio/dio.dart';
 
-import 'network_config.dart';
 import 'cancellation/request_cancellation.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 import 'interceptors/logging_interceptor.dart';
 
 class DioClient {
-  late final Dio dio;
+  final Dio dio;
 
   final RequestCancellation cancellation;
 
   DioClient({
+    required this.dio,
     required AuthInterceptor authInterceptor,
     required RetryInterceptor retryInterceptor,
     required LoggingInterceptor loggingInterceptor,
     required this.cancellation,
   }) {
-    dio = Dio(
-      BaseOptions(
-        baseUrl: NetworkConfig.baseUrl,
-        connectTimeout: NetworkConfig.connectTimeout,
-        receiveTimeout: NetworkConfig.receiveTimeout,
-        sendTimeout: NetworkConfig.sendTimeout,
-        headers: NetworkConfig.defaultHeaders,
-      ),
-    );
-
-    _setupInterceptors(
-      authInterceptor,
-      retryInterceptor,
-      loggingInterceptor,
-    );
+    _setupInterceptors(authInterceptor, retryInterceptor, loggingInterceptor);
   }
 
   // Register all interceptors.
@@ -81,22 +66,12 @@ class DioClient {
   }
 
   // Cancel a particular request.
-  void cancelRequest(
-    String requestId, {
-    String? reason,
-  }) {
-    cancellation.cancel(
-      requestId,
-      reason: reason,
-    );
+  void cancelRequest(String requestId, {String? reason}) {
+    cancellation.cancel(requestId, reason: reason);
   }
 
   // Cancel all active requests.
-  void cancelAllRequests({
-    String? reason,
-  }) {
-    cancellation.cancelAll(
-      reason: reason,
-    );
+  void cancelAllRequests({String? reason}) {
+    cancellation.cancelAll(reason: reason);
   }
 }

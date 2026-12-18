@@ -1,4 +1,3 @@
-
 import 'package:dio/dio.dart';
 
 import 'dio_client.dart';
@@ -7,9 +6,7 @@ import 'errors/error_handler.dart';
 class NetworkClient {
   final DioClient _dioClient;
 
-  NetworkClient({
-    required this._dioClient,
-  });
+  NetworkClient({required this._dioClient});
 
   /// GET request
   Future<Response<T>> get<T>(
@@ -18,6 +15,7 @@ class NetworkClient {
     Map<String, dynamic>? headers,
     String? requestId,
     CancelToken? cancelToken,
+    Options? options,
   }) {
     return _request<T>(
       path: path,
@@ -26,6 +24,7 @@ class NetworkClient {
       headers: headers,
       requestId: requestId,
       cancelToken: cancelToken,
+      options: options,
     );
   }
 
@@ -37,6 +36,7 @@ class NetworkClient {
     Map<String, dynamic>? headers,
     String? requestId,
     CancelToken? cancelToken,
+    Options? options,
   }) {
     return _request<T>(
       path: path,
@@ -46,6 +46,7 @@ class NetworkClient {
       headers: headers,
       requestId: requestId,
       cancelToken: cancelToken,
+      options: options,
     );
   }
 
@@ -57,6 +58,7 @@ class NetworkClient {
     Map<String, dynamic>? headers,
     String? requestId,
     CancelToken? cancelToken,
+    Options? options,
   }) {
     return _request<T>(
       path: path,
@@ -66,6 +68,7 @@ class NetworkClient {
       headers: headers,
       requestId: requestId,
       cancelToken: cancelToken,
+      options: options
     );
   }
 
@@ -77,6 +80,7 @@ class NetworkClient {
     Map<String, dynamic>? headers,
     String? requestId,
     CancelToken? cancelToken,
+    Options? options,
   }) {
     return _request<T>(
       path: path,
@@ -86,6 +90,7 @@ class NetworkClient {
       headers: headers,
       requestId: requestId,
       cancelToken: cancelToken,
+      options: options
     );
   }
 
@@ -97,6 +102,7 @@ class NetworkClient {
     Map<String, dynamic>? headers,
     String? requestId,
     CancelToken? cancelToken,
+    Options? options,
   }) {
     return _request<T>(
       path: path,
@@ -106,6 +112,7 @@ class NetworkClient {
       headers: headers,
       requestId: requestId,
       cancelToken: cancelToken,
+      options: options
     );
   }
 
@@ -118,20 +125,21 @@ class NetworkClient {
     Map<String, dynamic>? headers,
     String? requestId,
     CancelToken? cancelToken,
+    Options? options,
   }) async {
     try {
       final response = await _dioClient.dio.request<T>(
         path,
         data: data,
         queryParameters: queryParameters,
-        cancelToken: cancelToken ??
+        cancelToken:
+            cancelToken ??
             (requestId != null
                 ? _dioClient.cancellation.getToken(requestId)
                 : null),
-        options: Options(
-          method: method,
-          headers: headers,
-        ),
+        options:
+            options?.copyWith(method: method, headers: headers) ??
+            Options(method: method, headers: headers),
       );
 
       return response;
@@ -145,22 +153,12 @@ class NetworkClient {
   }
 
   /// Cancel a specific request
-  void cancelRequest(
-    String requestId, {
-    String? reason,
-  }) {
-    _dioClient.cancelRequest(
-      requestId,
-      reason: reason,
-    );
+  void cancelRequest(String requestId, {String? reason}) {
+    _dioClient.cancelRequest(requestId, reason: reason);
   }
 
   /// Cancel all active requests
-  void cancelAllRequests({
-    String? reason,
-  }) {
-    _dioClient.cancelAllRequests(
-      reason: reason,
-    );
+  void cancelAllRequests({String? reason}) {
+    _dioClient.cancelAllRequests(reason: reason);
   }
 }

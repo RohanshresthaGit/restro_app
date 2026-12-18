@@ -453,6 +453,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restro ERP'**
   String get restroErp;
+
+  /// No description provided for @serverUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Server unavailable'**
+  String get serverUnavailable;
+
+  /// No description provided for @serverUnavailableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We are unable to reach the server right now. Please check your connection and try again.'**
+  String get serverUnavailableDescription;
+
+  /// No description provided for @errorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Error code'**
+  String get errorCode;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
 }
 
 class _AppLocalizationsDelegate

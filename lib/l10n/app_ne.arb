@@ -58,5 +58,9 @@
   "somethingWentWrong": "सर्भरमा केही समस्या भयो।",
   "requestCancelled": "अनुरोध रद्द गरियो।",
   "unexpectedErrorShort": "अनपेक्षित त्रुटि भयो।",
-  "restroErp": "Restro ERP"
+  "restroErp": "Restro ERP",
+  "serverUnavailable": "सर्भर उपलब्ध छैन",
+  "serverUnavailableDescription": "हामी अहिले सर्भरसँग जोड्न सक्दैनौं। कृपया आफ्नो जडान जाँच गरी पुनः प्रयास गर्नुहोस्।",
+  "errorCode": "त्रुटि कोड",
+  "tryAgain": "पुनः प्रयास गर्नुहोस्"
 }

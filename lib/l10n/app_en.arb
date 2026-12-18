@@ -58,5 +58,9 @@
   "somethingWentWrong": "Something went wrong on the server.",
   "requestCancelled": "Request cancelled.",
   "unexpectedErrorShort": "An unexpected error occurred.",
-  "restroErp": "Restro ERP"
+  "restroErp": "Restro ERP",
+  "serverUnavailable": "Server unavailable",
+  "serverUnavailableDescription": "We are unable to reach the server right now. Please check your connection and try again.",
+  "errorCode": "Error code",
+  "tryAgain": "Try again"
 }

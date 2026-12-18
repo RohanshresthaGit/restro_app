@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart' 
       show Interceptor, RequestOptions, RequestInterceptorHandler, DioException, DioExceptionType;
-import 'package:restro_app/core/network/uitls/token_provider.dart';
+import 'package:restro_app/core/storage/secure_storage_service.dart';
 
 class AuthInterceptor extends Interceptor {
-  final TokenProvider tokenProvider;
+  final SecureStorageService tokenProvider;
 
     const AuthInterceptor({
     required this.tokenProvider,

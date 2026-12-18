@@ -6,6 +6,6 @@ class ServerStatusUsecases {
 
   Future<bool> call() async {
     final result = await repository.checkServerStatus();
-    return result.fold((error) => false, (isServerUp) => isServerUp);
+    return result;
   }
 }

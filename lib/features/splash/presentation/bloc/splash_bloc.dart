@@ -1,31 +1,45 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restro_app/core/storage/secure_storage_service.dart';
 import 'package:restro_app/core/storage/storage_keys.dart';
+import 'package:restro_app/features/splash/data/datasources/splash_remote_datasource.dart';
 import 'package:restro_app/features/splash/presentation/bloc/splash_state.dart';
 
 class SplashCubit extends Cubit<SplashState> {
-  SplashCubit(this.secureStorageService) : super(SplashInitial());
+  SplashCubit(this.secureStorageService, this.splashRemoteDataSource)
+    : super(SplashInitial());
   final SecureStorageService secureStorageService;
+  final SplashRemoteDataSource splashRemoteDataSource;
 
   Future<bool> isOnboardingCompleted() async {
-    return await secureStorageService.readBool(
-          key: StorageKeys.onBoardingStatus,
-        ) ??
-        false;
+    return splashRemoteDataSource.isOnBoardingCompleted();
+    // return await secureStorageService.readBool(
+    //       key: StorageKeys.onBoardingStatus,
+    //     ) ??
+    //     false;
   }
 
   Future<bool> isTokenAvailable() async {
-    return await secureStorageService.readBool(key: StorageKeys.accessToken) ??
-        false;
+    return splashRemoteDataSource.isTokenAvailable();
+    // final token = await secureStorageService.readString(
+    //   key: StorageKeys.accessToken,
+    // );
+    // return token != null && token.isNotEmpty;
+  }
+
+  Future<bool> checkServerStatus() async {
+    return splashRemoteDataSource.checkServerStatus();
   }
 
   void startApp() async {
-    final (onboardingDone, tokenAvailable) = await (
+    final (serverHealthy, onboardingDone, tokenAvailable) = await (
+      checkServerStatus(),
       isOnboardingCompleted(),
       isTokenAvailable(),
     ).wait;
-
-    if (!onboardingDone) {
+    if (!serverHealthy) {
+      emit(ServerNotAvailable());
+      return;
+    } else if (!onboardingDone) {
       emit(ShowOnboarding());
       return;
     } else if (!tokenAvailable) {

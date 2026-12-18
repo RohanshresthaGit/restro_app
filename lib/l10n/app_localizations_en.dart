@@ -193,4 +193,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restroErp => 'Restro ERP';
+
+  @override
+  String get serverUnavailable => 'Server unavailable';
+
+  @override
+  String get serverUnavailableDescription =>
+      'We are unable to reach the server right now. Please check your connection and try again.';
+
+  @override
+  String get errorCode => 'Error code';
+
+  @override
+  String get tryAgain => 'Try again';
 }

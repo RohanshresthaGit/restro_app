@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restro_app/core/di/injection.dart';
 import 'package:restro_app/core/navigation/route_names/route_names.dart';
+import 'package:restro_app/features/splash/data/datasources/splash_remote_datasource_impl.dart';
 import 'package:restro_app/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:restro_app/features/splash/presentation/bloc/splash_state.dart';
 import 'package:restro_app/l10n/app_localizations.dart';
@@ -50,16 +51,21 @@ class _SplashPageState extends State<SplashPage>
     final l10n = AppLocalizations.of(context)!;
 
     return BlocProvider(
-      create: (context) => SplashCubit(secureStorageService)..startApp(),
+      create: (context) => SplashCubit(
+        secureStorageService,
+        SplashRemoteDatasourceImpl(secureStorageService),
+      )..startApp(),
       child: BlocListener<SplashCubit, SplashState>(
         listener: (context, state) {
-          if (state is ShowOnboarding) {
-            nav.pushReplacementNamed(RouteNames.auth.onBoarding.name);
+          if (state is ServerNotAvailable) {
+            nav.replace(RouteNames.serverNotAvailable.path);
+          } else if (state is ShowOnboarding) {
+            nav.replace(RouteNames.auth.onBoarding.path);
           } else if (state is Unauthenticated) {
-            nav.pushReplacementNamed(RouteNames.auth.login.name);
+            nav.replace(RouteNames.auth.login.path);
           }
           // else if (state is Authenticated) {
-          // nav.pushReplacementNamed(RouteNames.auth.home.name);
+          // nav.replace(RouteNames.auth.home.path);
           // }
         },
         child: Scaffold(

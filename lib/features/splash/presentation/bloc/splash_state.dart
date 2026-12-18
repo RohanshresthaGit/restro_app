@@ -13,6 +13,10 @@ class SplashInitial extends SplashState {
   const SplashInitial();
 }
 
+class ServerNotAvailable extends SplashState {
+  const ServerNotAvailable();
+}
+
 class Authenticated extends SplashState {
   const Authenticated();
 }

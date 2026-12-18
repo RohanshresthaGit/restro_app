@@ -195,4 +195,17 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get restroErp => 'Restro ERP';
+
+  @override
+  String get serverUnavailable => 'सर्वर उपलब्ध नहीं है';
+
+  @override
+  String get serverUnavailableDescription =>
+      'हम अभी सर्वर से जुड़ नहीं पा रहे हैं। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।';
+
+  @override
+  String get errorCode => 'त्रुटि कोड';
+
+  @override
+  String get tryAgain => 'पुनः प्रयास करें';
 }

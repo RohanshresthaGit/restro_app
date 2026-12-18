@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restro_app/core/di/injection.dart';
 import 'package:restro_app/core/navigation/route_names/route_names.dart';
 import 'package:restro_app/features/on_boarding/presentation/bloc/on_boarding_cubit.dart';
 import 'package:restro_app/features/on_boarding/presentation/bloc/on_boarding_state.dart';
@@ -56,7 +57,7 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
     return BlocListener<OnBoardingCubit, OnBoardingState>(
       listener: (context, state) {
         if (state is OnBoardingCompleted) {
-          context.go(RouteNames.auth.login.path);
+          nav.replace(RouteNames.auth.login.path);
         }
 
         if (state is OnBoardingPageChanged) {
