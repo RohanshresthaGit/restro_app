@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restro_app/l10n/app_localizations.dart';
 
 class NotFoundPage extends StatelessWidget {
   const NotFoundPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -19,13 +22,12 @@ class NotFoundPage extends StatelessWidget {
                 Text('404', style: Theme.of(context).textTheme.displayLarge),
                 const SizedBox(height: 12),
                 Text(
-                  'Page Not Found',
+                  l10n.pageNotFound,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'The page you are looking for '
-                  'does not exist or may have been moved.',
+                  l10n.pageNotFoundDescription,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
@@ -35,7 +37,7 @@ class NotFoundPage extends StatelessWidget {
                     context.go('/');
                   },
                   icon: const Icon(Icons.home_rounded),
-                  label: const Text('Go Home'),
+                  label: Text(l10n.goHome),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
@@ -46,7 +48,7 @@ class NotFoundPage extends StatelessWidget {
                       context.go('/');
                     }
                   },
-                  child: const Text('Go Back'),
+                  child: Text(l10n.goBack),
                 ),
               ],
             ),

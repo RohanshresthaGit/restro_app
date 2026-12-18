@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restro_app/core/navigation/route_names/route_names.dart';
+import 'package:restro_app/features/on_boarding/presentation/bloc/on_boarding_cubit.dart';
+import 'package:restro_app/features/on_boarding/presentation/bloc/on_boarding_state.dart';
+import 'package:restro_app/l10n/app_localizations.dart';
 
 class OnBoardingPage extends StatefulWidget {
   const OnBoardingPage({super.key});
@@ -11,42 +15,30 @@ class OnBoardingPage extends StatefulWidget {
 
 class _OnBoardingPageState extends State<OnBoardingPage> {
   final PageController _pageController = PageController();
-  int _currentPage = 0;
 
   static const List<_OnboardingItem> _pages = [
     _OnboardingItem(
       icon: Icons.restaurant_menu_rounded,
-      title: 'Discover great food',
-      description:
-          'Explore delicious meals and find the perfect dish for every craving.',
+      titleKey: OnboardingTextKey.discover,
+      descriptionKey: OnboardingTextKey.discoverDescription,
       color: Color(0xFFFF7043),
     ),
     _OnboardingItem(
       icon: Icons.delivery_dining_rounded,
-      title: 'Fast, easy delivery',
-      description:
-          'Get your favorites delivered fresh and right to your doorstep.',
+      titleKey: OnboardingTextKey.delivery,
+      descriptionKey: OnboardingTextKey.deliveryDescription,
       color: Color(0xFFFFA726),
     ),
     _OnboardingItem(
       icon: Icons.favorite_rounded,
-      title: 'Enjoy every bite',
-      description:
-          'Order from your favorite restaurants and make every meal special.',
+      titleKey: OnboardingTextKey.enjoy,
+      descriptionKey: OnboardingTextKey.enjoyDescription,
       color: Color(0xFF66BB6A),
     ),
   ];
 
   void _continue() {
-    if (_currentPage == _pages.length - 1) {
-      context.go(RouteNames.auth.login.path);
-      return;
-    }
-
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
+    context.read<OnBoardingCubit>().nextPage(_pages.length);
   }
 
   @override
@@ -57,65 +49,84 @@ class _OnBoardingPageState extends State<OnBoardingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final currentPage = context.watch<OnBoardingCubit>().getCurrentPage;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-          child: Column(
-            children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => context.go(RouteNames.auth.login.path),
-                  child: const Text('Skip'),
+    return BlocListener<OnBoardingCubit, OnBoardingState>(
+      listener: (context, state) {
+        if (state is OnBoardingCompleted) {
+          context.go(RouteNames.auth.login.path);
+        }
+
+        if (state is OnBoardingPageChanged) {
+          _pageController.animateToPage(
+            state.currentPage,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      },
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () =>
+                        context.read<OnBoardingCubit>().skipOnBoarding(),
+                    child: Text(l10n.skip),
+                  ),
                 ),
-              ),
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: _pages.length,
-                  onPageChanged: (index) {
-                    setState(() => _currentPage = index);
-                  },
-                  itemBuilder: (context, index) {
-                    return _OnboardingSlide(item: _pages[index]);
-                  },
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _pages.length,
+                    onPageChanged: (index) => context
+                        .read<OnBoardingCubit>()
+                        .updateCurrentPage(index),
+                    itemBuilder: (context, index) =>
+                        _OnboardingSlide(item: _pages[index]),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  _pages.length,
-                  (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    height: 8,
-                    width: index == _currentPage ? 24 : 8,
-                    decoration: BoxDecoration(
-                      color: index == _currentPage
-                          ? theme.colorScheme.primary
-                          : Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(8),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    _pages.length,
+                    (index) => AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      height: 8,
+                      width: index == currentPage ? 24 : 8,
+                      decoration: BoxDecoration(
+                        color: index == currentPage
+                            ? theme.colorScheme.primary
+                            : Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: FilledButton(
-                  onPressed: _continue,
-                  child: Text(
-                    _currentPage == _pages.length - 1 ? 'Get started' : 'Next',
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  height: 54,
+                  child: FilledButton(
+                    onPressed: _continue,
+                    child: Text(
+                      currentPage == _pages.length - 1
+                          ? l10n.getStarted
+                          : l10n.next,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -131,11 +142,28 @@ class _OnboardingSlide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+
+    final title = switch (item.titleKey) {
+      OnboardingTextKey.discover => l10n.discoverGreatFood,
+      OnboardingTextKey.delivery => l10n.fastEasyDelivery,
+      OnboardingTextKey.enjoy => l10n.enjoyEveryBite,
+      _ => l10n.discoverGreatFood,
+    };
+
+    final description = switch (item.descriptionKey) {
+      OnboardingTextKey.discoverDescription =>
+        l10n.discoverGreatFoodDescription,
+      OnboardingTextKey.deliveryDescription => l10n.fastEasyDeliveryDescription,
+      OnboardingTextKey.enjoyDescription => l10n.enjoyEveryBiteDescription,
+      _ => l10n.discoverGreatFoodDescription,
+    };
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final illustrationSize =
-            (constraints.maxHeight * 0.42).clamp(150.0, 240.0).toDouble();
+        final illustrationSize = (constraints.maxHeight * 0.42)
+            .clamp(150.0, 240.0)
+            .toDouble();
 
         return Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -172,7 +200,7 @@ class _OnboardingSlide extends StatelessWidget {
             ),
             const SizedBox(height: 40),
             Text(
-              item.title,
+              title,
               textAlign: TextAlign.center,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
@@ -181,7 +209,7 @@ class _OnboardingSlide extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              item.description,
+              description,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge?.copyWith(
                 height: 1.5,
@@ -198,13 +226,22 @@ class _OnboardingSlide extends StatelessWidget {
 class _OnboardingItem {
   const _OnboardingItem({
     required this.icon,
-    required this.title,
-    required this.description,
+    required this.titleKey,
+    required this.descriptionKey,
     required this.color,
   });
 
   final IconData icon;
-  final String title;
-  final String description;
+  final OnboardingTextKey titleKey;
+  final OnboardingTextKey descriptionKey;
   final Color color;
+}
+
+enum OnboardingTextKey {
+  discover,
+  discoverDescription,
+  delivery,
+  deliveryDescription,
+  enjoy,
+  enjoyDescription,
 }

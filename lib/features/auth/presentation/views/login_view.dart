@@ -1,5 +1,11 @@
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restro_app/core/di/injection.dart';
+import 'package:restro_app/core/storage/storage_keys.dart';
+import 'package:restro_app/l10n/app_localizations.dart';
+
+import '../../../../core/localization/locale_cubit.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -41,15 +47,33 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       backgroundColor: backgroundColor,
+      appBar: AppBar(
+        actions: [
+          PopupMenuButton<Locale>(
+            icon: const Icon(Icons.language),
+            onSelected: (locale) {
+              context.read<LocaleCubit>().changeLocale(locale);
+              secureStorageService.writeString(
+                key: StorageKeys.locale,
+                value: locale.toString(),
+              );
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(value: Locale('en'), child: Text(l10n.english)),
+              PopupMenuItem(value: Locale('ne'), child: Text(l10n.nepali)),
+              PopupMenuItem(value: Locale('hi'), child: Text(l10n.hindi)),
+            ],
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 32,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 420),
               child: Form(
@@ -78,10 +102,10 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 20),
 
                     // Title
-                    const Text(
-                      'Restaurant ERP',
+                    Text(
+                      l10n.restaurantErp,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.bold,
                         color: Color(0xFF252525),
@@ -90,19 +114,16 @@ class _LoginPageState extends State<LoginPage> {
 
                     const SizedBox(height: 8),
 
-                    const Text(
-                      'Manage your restaurant efficiently',
+                    Text(
+                      l10n.manageRestaurantEfficiently,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey,
-                      ),
+                      style: const TextStyle(fontSize: 15, color: Colors.grey),
                     ),
 
                     const SizedBox(height: 45),
 
                     // Email Label
-                    _buildLabel('Email Address'),
+                    _buildLabel(l10n.emailAddress),
 
                     const SizedBox(height: 10),
 
@@ -111,18 +132,17 @@ class _LoginPageState extends State<LoginPage> {
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: _inputDecoration(
-                        hint: 'Enter your email',
+                        hint: l10n.enterYourEmail,
                         icon: Icons.email_outlined,
                       ),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Please enter your email';
+                          return l10n.pleaseEnterEmail;
                         }
 
-                        if (!RegExp(
-                          r'^[^@]+@[^@]+\.[^@]+$',
-                        ).hasMatch(value.trim())) {
-                          return 'Please enter a valid email';
+                        if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$')
+                            .hasMatch(value.trim())) {
+                          return l10n.pleaseEnterValidEmail;
                         }
 
                         return null;
@@ -132,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 24),
 
                     // Password Label
-                    _buildLabel('Password'),
+                    _buildLabel(l10n.password),
 
                     const SizedBox(height: 10),
 
@@ -140,31 +160,32 @@ class _LoginPageState extends State<LoginPage> {
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
-                      decoration: _inputDecoration(
-                        hint: 'Enter your password',
-                        icon: Icons.lock_outline,
-                      ).copyWith(
-                        suffixIcon: IconButton(
-                          onPressed: () {
-                            setState(() {
-                              _obscurePassword = !_obscurePassword;
-                            });
-                          },
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                            color: Colors.grey,
+                      decoration:
+                          _inputDecoration(
+                            hint: l10n.enterYourPassword,
+                            icon: Icons.lock_outline,
+                          ).copyWith(
+                            suffixIcon: IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                color: Colors.grey,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Please enter your password';
+                          return l10n.pleaseEnterPassword;
                         }
 
                         if (value.length < 6) {
-                          return 'Password must be at least 6 characters';
+                          return l10n.passwordMinLength;
                         }
 
                         return null;
@@ -189,9 +210,9 @@ class _LoginPageState extends State<LoginPage> {
                                   });
                                 },
                               ),
-                              const Text(
-                                'Remember me',
-                                style: TextStyle(fontSize: 13),
+                              Text(
+                                l10n.rememberMe,
+                                style: const TextStyle(fontSize: 13),
                               ),
                             ],
                           ),
@@ -201,9 +222,9 @@ class _LoginPageState extends State<LoginPage> {
                           onPressed: () {
                             // TODO: Forgot password flow
                           },
-                          child: const Text(
-                            'Forgot Password?',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.forgotPassword,
+                            style: const TextStyle(
                               color: primaryColor,
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
@@ -228,18 +249,18 @@ class _LoginPageState extends State<LoginPage> {
                             borderRadius: BorderRadius.circular(14),
                           ),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Login',
-                              style: TextStyle(
+                              l10n.login,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                            SizedBox(width: 12),
-                            Icon(Icons.arrow_forward),
+                            const SizedBox(width: 12),
+                            const Icon(Icons.arrow_forward),
                           ],
                         ),
                       ),
@@ -248,14 +269,24 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 35),
 
                     // Footer
-                    const Text(
-                      'Restaurant ERP System',
+                    Text(
+                      l10n.restaurantErpSystem,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13,
-                      ),
+                      style: const TextStyle(color: Colors.grey, fontSize: 13),
                     ),
+
+                    if (kDebugMode)
+                      IconButton(
+                        icon: const Icon(Icons.reset_tv),
+                        onPressed: () {
+                          secureStorageService.delete(
+                            key: StorageKeys.onBoardingStatus,
+                          );
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(l10n.onboardingStatusReset)),
+                          );
+                        },
+                      ),
 
                     const SizedBox(height: 40),
                   ],
@@ -288,10 +319,7 @@ class _LoginPageState extends State<LoginPage> {
       prefixIcon: Icon(icon, color: Colors.grey),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(color: Color(0xFFE5E5E5)),
@@ -302,10 +330,7 @@ class _LoginPageState extends State<LoginPage> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(
-          color: primaryColor,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: primaryColor, width: 1.5),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),

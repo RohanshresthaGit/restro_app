@@ -1,7 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:restro_app/core/di/injection.dart';
 import 'package:restro_app/core/navigation/route_names/route_names.dart';
 import 'package:restro_app/core/navigation/route_transitions.dart';
 import 'package:restro_app/features/auth/presentation/views/login_view.dart';
+import 'package:restro_app/features/on_boarding/presentation/bloc/on_boarding_cubit.dart';
 import 'package:restro_app/features/on_boarding/presentation/pages/on_boarding_view.dart';
 
 final authRoutes = [
@@ -21,7 +24,10 @@ final authRoutes = [
     pageBuilder: (context, state) {
       return RouteTransitions.none(
         key: state.pageKey,
-        child: const OnBoardingPage(),
+        child: BlocProvider(
+          create: (context) => OnBoardingCubit(secureStorageService),
+          child: const OnBoardingPage(),
+        ),
       );
     },
   ),

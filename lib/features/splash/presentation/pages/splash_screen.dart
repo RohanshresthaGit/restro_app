@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restro_app/core/di/injection.dart';
-import 'package:restro_app/core/navigation/navigation_service.dart';
 import 'package:restro_app/core/navigation/route_names/route_names.dart';
 import 'package:restro_app/features/splash/presentation/bloc/splash_bloc.dart';
 import 'package:restro_app/features/splash/presentation/bloc/splash_state.dart';
+import 'package:restro_app/l10n/app_localizations.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -47,6 +47,8 @@ class _SplashPageState extends State<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocProvider(
       create: (context) => SplashCubit(secureStorageService)..startApp(),
       child: BlocListener<SplashCubit, SplashState>(
@@ -93,9 +95,9 @@ class _SplashPageState extends State<SplashPage>
 
                           const SizedBox(height: 24),
 
-                          const Text(
-                            'Restro ERP',
-                            style: TextStyle(
+                          Text(
+                            l10n.restroErp,
+                            style: const TextStyle(
                               color: Colors.white,
                               fontSize: 32,
                               fontWeight: FontWeight.bold,
@@ -105,9 +107,9 @@ class _SplashPageState extends State<SplashPage>
 
                           const SizedBox(height: 8),
 
-                          const Text(
-                            'Eat. Dine. Stay healthy.',
-                            style: TextStyle(
+                          Text(
+                            l10n.eatDineStayHealthy,
+                            style: const TextStyle(
                               color: Color(0xFF98A2B3),
                               fontSize: 14,
                               letterSpacing: 0.5,
